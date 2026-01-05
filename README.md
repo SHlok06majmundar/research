@@ -2,24 +2,7 @@
 
 A comprehensive full-stack application for managing medical research programs and participants with audit logging capabilities.
 
-## 🏗️ Architecture
-
-```
-┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│  Angular App    │────▶│ Research Service │────▶│  Audit Service  │
-│   (Port 4200)   │     │   (Port 8081)    │     │   (Port 8082)   │
-└─────────────────┘     └─────────────────┘     └─────────────────┘
-                              │                        │
-                              ▼                        ▼
-                        ┌──────────┐            ┌──────────┐
-                        │ H2 DB    │            │ H2 DB    │
-                        │(Research)│            │ (Audit)  │
-                        └──────────┘            └──────────┘
-                              │                        ▲
-                              └────── RabbitMQ ────────┘
-```
-
-## 🚀 Features
+##  Features
 
 ### Backend (Spring Boot Microservices)
 - **Research Service** (Port 8081)
@@ -51,14 +34,13 @@ A comprehensive full-stack application for managing medical research programs an
 - **Logging**: SLF4J logging with file output
 - **CORS**: Configured for cross-origin requests
 
-## 📋 Prerequisites
+## Prerequisites
 
 - **JDK 17+**
 - **Node.js 18+**
 - **Maven 3.6+**
-- **RabbitMQ** (optional, for message queue functionality)
 
-## 🛠️ Setup Instructions
+##  Setup Instructions
 
 ### 1. Install RabbitMQ (Optional but Recommended)
 
@@ -115,7 +97,7 @@ ng serve
 
 The application will be available at http://localhost:4200
 
-## 📚 API Documentation
+## API Documentation
 
 ### Authentication Endpoints
 
@@ -153,7 +135,7 @@ The application will be available at http://localhost:4200
 | GET | `/api/audit/entity-type/{type}` | Filter by entity type |
 | GET | `/api/audit/search?keyword=x` | Search audit logs |
 
-## 🔐 Security
+##  Security
 
 ### JWT Authentication Flow
 1. User registers or logs in
@@ -166,7 +148,7 @@ The application will be available at http://localhost:4200
 - Passwords are encrypted using BCrypt
 - Salt is automatically generated
 
-## 📁 Project Structure
+##  Project Structure
 
 ```
 assign-task/
@@ -207,7 +189,7 @@ assign-task/
 └── README.md
 ```
 
-## 🧪 Testing
+##  Testing
 
 ### Backend Tests
 ```bash
@@ -224,7 +206,7 @@ cd frontend
 ng test
 ```
 
-## 🎨 UI Features
+## UI Features
 
 - **Dark Theme** with gradient backgrounds
 - **Glassmorphism** effects
@@ -233,7 +215,7 @@ ng test
 - **Drag & Drop** file upload
 - **Real-time Search** and filtering
 
-## 📝 Sample Data
+##  Sample Data
 
 After starting the application:
 
@@ -243,7 +225,7 @@ After starting the application:
 4. Add participants to the program
 5. Delete a program or participant to see audit logs
 
-## 🔧 Configuration
+##  Configuration
 
 ### Research Service (`application.yml`)
 ```yaml
@@ -274,12 +256,3 @@ export const environment = {
   apiUrl: 'http://localhost:8081/api',
   auditApiUrl: 'http://localhost:8082/api'
 };
-```
-
-## 📞 Support
-
-For any issues or questions, please create an issue in the repository.
-
-## 📄 License
-
-This project is licensed under the MIT License.
