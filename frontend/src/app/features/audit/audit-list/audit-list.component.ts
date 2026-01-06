@@ -104,7 +104,7 @@ import { AuditLog } from '../../../shared/models/models';
               </div>
               <div class="entity-data" *ngIf="log.entityData">
                 <span class="label">Record Data:</span>
-                <div class="data-preview">
+                <div class="data-preview" [class.expanded]="expandedLogs.includes(log.id)">
                   <pre>{{ formatEntityData(log.entityData) }}</pre>
                 </div>
                 <button class="btn-expand" (click)="toggleExpand(log)">

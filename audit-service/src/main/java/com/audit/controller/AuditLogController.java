@@ -73,4 +73,21 @@ public class AuditLogController {
         List<AuditLogDTO> auditLogs = auditLogService.getAuditLogsByDateRange(startDate, endDate);
         return ResponseEntity.ok(ApiResponse.success(auditLogs));
     }
+
+    @PostMapping("/internal")
+    public ResponseEntity<ApiResponse<Void>> createAuditLog(@RequestBody com.audit.dto.DeleteEventDTO event) {
+        logger.info("Internal POST request to create audit log for entity: {}", event.getEntityType());
+        try {
+            auditLogService.createAuditLog(
+                    event.getEntityType(),
+                    event.getEntityId(),
+                    event.getEntityData(),
+                    event.getDeletedBy(),
+                    event.getDeletedAt());
+            return ResponseEntity.ok(ApiResponse.success("Audit log created", null));
+        } catch (Exception e) {
+            logger.error("Error creating audit log: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+        }
+    }
 }

@@ -171,13 +171,15 @@ import { ResearchProgram, ResearchParticipant } from '../../../shared/models/mod
       </div>
 
       <!-- Delete Participant Modal -->
-      <div class="modal-overlay" *ngIf="showDeleteParticipantModal" (click)="showDeleteParticipantModal = false">
+      <div class="modal-overlay" *ngIf="showDeleteParticipantModal" (click)="!deletingParticipant && (showDeleteParticipantModal = false)">
         <div class="modal" (click)="$event.stopPropagation()">
           <h3>Delete Participant</h3>
           <p>Are you sure you want to delete {{ participantToDelete?.firstName }} {{ participantToDelete?.lastName }}?</p>
           <div class="modal-actions">
-            <button class="btn-secondary" (click)="showDeleteParticipantModal = false">Cancel</button>
-            <button class="btn-danger" (click)="deleteParticipant()">Delete</button>
+            <button class="btn-secondary" (click)="showDeleteParticipantModal = false" [disabled]="deletingParticipant">Cancel</button>
+            <button class="btn-danger" (click)="deleteParticipant()" [disabled]="deletingParticipant">
+              {{ deletingParticipant ? 'Deleting...' : 'Delete' }}
+            </button>
           </div>
         </div>
       </div>
@@ -285,6 +287,7 @@ import { ResearchProgram, ResearchParticipant } from '../../../shared/models/mod
     .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; padding: 12px 24px; border-radius: 8px; border: none; cursor: pointer; font-weight: 500; }
     .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
     .btn-danger { background: #ef4444; color: #fff; padding: 12px 24px; border-radius: 8px; border: none; cursor: pointer; font-weight: 500; }
+    .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
   `]
 })
 export class ProgramDetailComponent implements OnInit {
@@ -298,6 +301,7 @@ export class ProgramDetailComponent implements OnInit {
     editingParticipant: ResearchParticipant | null = null;
     participantToDelete: ResearchParticipant | null = null;
     participantLoading = false;
+    deletingParticipant = false;
 
     participantData: ResearchParticipant = {
         firstName: '',
@@ -394,8 +398,9 @@ export class ProgramDetailComponent implements OnInit {
     }
 
     deleteParticipant() {
-        if (!this.participantToDelete?.id) return;
+        if (!this.participantToDelete?.id || this.deletingParticipant) return;
 
+        this.deletingParticipant = true;
         this.participantService.deleteParticipant(this.participantToDelete.id).subscribe({
             next: (response) => {
                 if (response.success) {
@@ -403,6 +408,11 @@ export class ProgramDetailComponent implements OnInit {
                 }
                 this.showDeleteParticipantModal = false;
                 this.participantToDelete = null;
+                this.deletingParticipant = false;
+            },
+            error: () => {
+                this.showDeleteParticipantModal = false;
+                this.deletingParticipant = false;
             }
         });
     }

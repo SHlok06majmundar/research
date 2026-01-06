@@ -26,6 +26,17 @@ public class AuditLogService {
             String deletedBy, LocalDateTime deletedAt) {
         logger.info("Creating audit log for {} with id: {}", entityType, entityId);
 
+        // Check for duplicate entries within last 5 seconds
+        LocalDateTime fiveSecondsAgo = LocalDateTime.now().minusSeconds(5);
+        List<AuditLog> recentLogs = auditLogRepository.findRecentByEntityTypeAndId(
+                entityType, entityId, fiveSecondsAgo);
+
+        if (!recentLogs.isEmpty()) {
+            logger.warn("Duplicate audit log detected for {} with id: {} - skipping creation", 
+                        entityType, entityId);
+            return convertToDTO(recentLogs.get(0));
+        }
+
         AuditLog auditLog = AuditLog.builder()
                 .entityType(entityType)
                 .entityId(entityId)

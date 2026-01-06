@@ -26,4 +26,10 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
     List<AuditLog> searchByKeyword(@Param("keyword") String keyword);
 
     List<AuditLog> findAllByOrderByDeletedAtDesc();
+
+    @Query("SELECT a FROM AuditLog a WHERE a.entityType = :entityType AND a.entityId = :entityId " +
+           "AND a.deletedAt > :afterTime ORDER BY a.deletedAt DESC")
+    List<AuditLog> findRecentByEntityTypeAndId(@Param("entityType") String entityType,
+                                                @Param("entityId") Long entityId,
+                                                @Param("afterTime") LocalDateTime afterTime);
 }

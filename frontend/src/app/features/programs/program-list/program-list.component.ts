@@ -118,13 +118,15 @@ import { ResearchProgram } from '../../../shared/models/models';
         </div>
       </main>
 
-      <div class="modal-overlay" *ngIf="showDeleteModal" (click)="showDeleteModal = false">
+      <div class="modal-overlay" *ngIf="showDeleteModal" (click)="!deleting && (showDeleteModal = false)">
         <div class="modal" (click)="$event.stopPropagation()">
           <h3>Delete Program</h3>
           <p>Are you sure you want to delete "{{ programToDelete?.title }}"? This action cannot be undone.</p>
           <div class="modal-actions">
-            <button class="btn-secondary" (click)="showDeleteModal = false">Cancel</button>
-            <button class="btn-danger" (click)="deleteProgram()">Delete</button>
+            <button class="btn-secondary" (click)="showDeleteModal = false" [disabled]="deleting">Cancel</button>
+            <button class="btn-danger" (click)="deleteProgram()" [disabled]="deleting">
+              {{ deleting ? 'Deleting...' : 'Delete' }}
+            </button>
           </div>
         </div>
       </div>
@@ -538,6 +540,11 @@ import { ResearchProgram } from '../../../shared/models/models';
       font-weight: 500;
     }
 
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     .btn-danger {
       background: #ef4444;
       color: #fff;
@@ -547,6 +554,12 @@ import { ResearchProgram } from '../../../shared/models/models';
       cursor: pointer;
       font-weight: 500;
     }
+
+    .btn-danger:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    }
   `]
 })
 export class ProgramListComponent implements OnInit {
@@ -554,6 +567,7 @@ export class ProgramListComponent implements OnInit {
     filteredPrograms: ResearchProgram[] = [];
     currentUser: any;
     loading = false;
+    deleting = false;
     searchTerm = '';
     statusFilter = '';
     showDeleteModal = false;
@@ -611,8 +625,9 @@ export class ProgramListComponent implements OnInit {
     }
 
     deleteProgram() {
-        if (!this.programToDelete?.id) return;
+        if (!this.programToDelete?.id || this.deleting) return;
 
+        this.deleting = true;
         this.programService.deleteProgram(this.programToDelete.id).subscribe({
             next: (response) => {
                 if (response.success) {
@@ -620,9 +635,11 @@ export class ProgramListComponent implements OnInit {
                 }
                 this.showDeleteModal = false;
                 this.programToDelete = null;
+                this.deleting = false;
             },
             error: () => {
                 this.showDeleteModal = false;
+                this.deleting = false;
             }
         });
     }
